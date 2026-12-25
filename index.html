@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Удвох</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1B1226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Удвох">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+html,body{height:100%;margin:0}
+body{background:linear-gradient(180deg,#0C0812 0%,#2A1630 50%,#8E3A4C 100%);color:#FBEFF2;font:400 17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:flex-end;justify-content:center}
+main{width:100%;max-width:440px;padding:28px 22px max(34px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+h1{font:italic 500 46px/1 Georgia,"Times New Roman",serif;margin:0}
+p{margin:0;opacity:.88}
+input{font:inherit;font-size:18px;padding:14px 16px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:rgba(12,8,18,.5);color:#FBEFF2;width:100%;box-sizing:border-box}
+button{font:inherit;font-weight:700;min-height:56px;border:0;border-radius:14px;background:#FF7790;color:#1A0E14;cursor:pointer}
+button[disabled]{opacity:.5}
+#msg{min-height:1.4em;color:#F6C063}
+:focus-visible{outline:2px solid #F6C063;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Удвох</h1>
+  <p>Це місце для двох. Введіть кодове слово, його знаєте лише ви.</p>
+  <form id="f"><input id="code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Кодове слово" placeholder="Кодове слово"></form>
+  <button id="go" type="submit" form="f">Відчинити</button>
+  <p id="msg" role="status"></p>
+</main>
+<script>
+"use strict";
+const norm=s=>s.normalize('NFC').toLowerCase().replace(/[\s\-_.]+/g,'');
+const msg=document.getElementById('msg'),inp=document.getElementById('code'),btn=document.getElementById('go');
+let blob=null;
+const load=()=>blob||(blob=fetch('app.enc').then(r=>{if(!r.ok)throw new Error('net');return r.arrayBuffer()}));
+async function open(code,quiet){
+  try{
+    btn.disabled=true;if(!quiet)msg.textContent='Відчиняю…';
+    const buf=new Uint8Array(await load()),enc=new TextEncoder();
+    const base=await crypto.subtle.importKey('raw',enc.encode(norm(code)),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:buf.slice(0,16),iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(16,28)},key,buf.slice(28));
+    try{localStorage.setItem('slv26.code',code)}catch(e){}
+    const html=new TextDecoder().decode(plain);document.open();document.write(html);document.close();
+  }catch(e){
+    btn.disabled=false;blob=e&&e.message==='net'?null:blob;
+    try{if(!(e&&e.message==='net'))localStorage.removeItem('slv26.code')}catch(_){}
+    msg.textContent=e&&e.message==='net'?'Немає зв’язку. Спробуйте ще раз.':quiet?'':'Не те слово. Спробуйте ще раз.';
+  }
+}
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();if(inp.value.trim())open(inp.value)});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let saved=null;try{saved=localStorage.getItem('slv26.code')}catch(e){}
+let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
+if(h){try{history.replaceState(null,'',location.pathname)}catch(e){}open(h)}else if(saved)open(saved,true);else inp.focus();
+</script>
+</body>
+</html>
