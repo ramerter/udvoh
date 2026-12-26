@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Удвох</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#1B1226">
+<meta name="theme-color" content="#0A0612">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,20 +14,42 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{background:linear-gradient(180deg,#0C0812 0%,#2A1630 50%,#8E3A4C 100%);color:#FBEFF2;font:400 17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:flex-end;justify-content:center}
-main{width:100%;max-width:440px;padding:28px 22px max(34px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
-h1{font:italic 500 46px/1 Georgia,"Times New Roman",serif;margin:0}
-p{margin:0;opacity:.88}
-input{font:inherit;font-size:18px;padding:14px 16px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:rgba(12,8,18,.5);color:#FBEFF2;width:100%;box-sizing:border-box}
-button{font:inherit;font-weight:700;min-height:56px;border:0;border-radius:14px;background:#FF7790;color:#1A0E14;cursor:pointer}
-button[disabled]{opacity:.5}
-#msg{min-height:1.4em;color:#F6C063}
-:focus-visible{outline:2px solid #F6C063;outline-offset:2px}
+body{background:#0A0612;color:#FBEFF2;font:400 17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.sky{position:absolute;inset:-20%;z-index:0;filter:blur(60px);opacity:.9}
+.sky i{position:absolute;border-radius:50%;animation:drift 16s ease-in-out infinite alternate}
+.sky i:nth-child(1){left:8%;top:52%;width:62%;height:46%;background:#B5485A}
+.sky i:nth-child(2){left:44%;top:10%;width:54%;height:44%;background:#4A2440;animation-duration:21s;animation-direction:alternate-reverse}
+.sky i:nth-child(3){left:20%;top:26%;width:40%;height:34%;background:#6B3A78;animation-duration:26s}
+@keyframes drift{to{transform:translate(9%,-7%) scale(1.14)}}
+main{position:relative;z-index:1;width:100%;max-width:400px;padding:24px 24px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;margin-top:-6vh}
+main>*{animation:rise .9s cubic-bezier(.22,.9,.24,1) both}
+main>*:nth-child(2){animation-delay:.08s}main>*:nth-child(3){animation-delay:.16s}main>*:nth-child(4){animation-delay:.24s}main>*:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.98)}}
+.lock{width:64px;height:64px;border-radius:22px;display:grid;place-items:center;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 .5px 0 rgba(255,255,255,.35),0 14px 30px -10px rgba(0,0,0,.5)}
+.lock svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1{font:800 34px/1.08 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;letter-spacing:-.03em;margin:6px 0 0}
+p{margin:0;opacity:.78;max-width:300px}
+form{width:100%;margin-top:8px}
+input{font:inherit;font-size:18px;text-align:center;padding:16px 18px;border-radius:16px;border:0;background:rgba(255,255,255,.13);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;width:100%;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22);transition:box-shadow .2s,background .2s}
+input::placeholder{color:rgba(255,255,255,.5)}
+input:focus{outline:none;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1.5px #FF7A95,0 0 0 5px rgba(255,122,149,.22)}
+button{font:inherit;font-weight:600;width:100%;min-height:54px;border:0;border-radius:16px;background:linear-gradient(180deg,#FF7A95,#FF5C7F);color:#2A0612;cursor:pointer;box-shadow:0 12px 26px -8px rgba(255,92,127,.6),inset 0 .5px 0 rgba(255,255,255,.4);transition:transform .35s cubic-bezier(.34,1.56,.64,1),filter .2s,opacity .2s}
+button:active{transform:scale(.96);filter:brightness(.93)}
+button[disabled]{opacity:.55}
+#msg{min-height:1.4em;font-size:15px;color:#FFB340;opacity:1}
+.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+:focus-visible{outline:2.5px solid #FFB340;outline-offset:3px}
+input:focus-visible{outline:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
+  <div class="lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></div>
   <h1>Удвох</h1>
   <p>Це місце для двох. Введіть кодове слово, його знаєте лише ви.</p>
   <form id="f"><input id="code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Кодове слово" placeholder="Кодове слово"></form>
@@ -50,16 +72,19 @@ async function open(code,quiet){
     try{localStorage.setItem('slv26.code',code)}catch(e){}
     const html=new TextDecoder().decode(plain);document.open();document.write(html);document.close();
   }catch(e){
-    btn.disabled=false;blob=e&&e.message==='net'?null:blob;
-    try{if(!(e&&e.message==='net'))localStorage.removeItem('slv26.code')}catch(_){}
-    msg.textContent=e&&e.message==='net'?'Немає зв’язку. Спробуйте ще раз.':quiet?'':'Не те слово. Спробуйте ще раз.';
+    const net=!!(e&&e.message==='net');
+    btn.disabled=false;if(net)blob=null;
+    try{if(!net)localStorage.removeItem('slv26.code')}catch(_){}
+    msg.textContent=net?'Немає зв’язку. Спробуйте ще раз.':quiet?'':'Не те слово. Спробуйте ще раз.';
+    if(!net&&!quiet){inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(_){}inp.select()}
   }
 }
 document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();if(inp.value.trim())open(inp.value)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+function fromHash(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}if(h){try{history.replaceState(null,'',location.pathname)}catch(e){}open(h)}return !!h}
+addEventListener('hashchange',fromHash);
 let saved=null;try{saved=localStorage.getItem('slv26.code')}catch(e){}
-let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
-if(h){try{history.replaceState(null,'',location.pathname)}catch(e){}open(h)}else if(saved)open(saved,true);else inp.focus();
+if(!fromHash()){if(saved)open(saved,true);else inp.focus()}
 </script>
 </body>
 </html>
